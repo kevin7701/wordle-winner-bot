@@ -21,13 +21,13 @@ it does its job, and exits. Stats live in `wins.json` (Wordle) and
 <!-- LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 8 | 0 |
-| brioche | 6 | 3 |
+| lacasse | 9 | 1 |
+| brioche | 7 | 4 |
 | bluenuke0 | 5 | 0 |
 | gh0st | 4 | 0 |
 | Kev | 4 | 0 |
 | duskyh | 2 | 0 |
-| suv | 1 | 0 |
+| suv | 2 | 1 |
 <!-- LEADERBOARD:END -->
 
 ### Connections
@@ -35,7 +35,7 @@ it does its job, and exits. Stats live in `wins.json` (Wordle) and
 <!-- CONNECTIONS_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 9 | 2 |
+| lacasse | 10 | 3 |
 | bluenuke0 | 2 | 0 |
 | Kev | 2 | 0 |
 | gh0st | 1 | 0 |

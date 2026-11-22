@@ -239,6 +239,30 @@
       "display_name": "brioche",
       "score": 2,
       "message_id": 1573387408869953757
+    },
+    {
+      "date": "2026-11-21",
+      "puzzle": 1981,
+      "user_id": 380629167886172175,
+      "display_name": "suv",
+      "score": 4,
+      "message_id": 1573738446466449580
+    },
+    {
+      "date": "2026-11-21",
+      "puzzle": 1981,
+      "user_id": 320762218507534338,
+      "display_name": "lacasse",
+      "score": 4,
+      "message_id": 1573743783915425793
+    },
+    {
+      "date": "2026-11-21",
+      "puzzle": 1981,
+      "user_id": 79833124820746240,
+      "display_name": "brioche",
+      "score": 4,
+      "message_id": 1573750009684295681
     }
   ]
 }
