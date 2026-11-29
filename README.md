@@ -22,11 +22,11 @@ it does its job, and exits. Stats live in `wins.json` (Wordle) and
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
 | lacasse | 11 | 0 |
-| brioche | 9 | 0 |
+| brioche | 10 | 1 |
 | bluenuke0 | 7 | 0 |
 | gh0st | 6 | 0 |
-| suv | 5 | 1 |
-| Kev | 4 | 0 |
+| suv | 6 | 2 |
+| Kev | 5 | 1 |
 | duskyh | 2 | 0 |
 <!-- LEADERBOARD:END -->
 
