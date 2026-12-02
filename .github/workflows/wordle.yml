@@ -1,4 +1,4 @@
-name: Crown Wordle Winner
+name: Crown Daily Game Winners
 
 # Runs once a day, just after midnight Pacific time. GitHub cron is UTC-only,
 # so 08:05 UTC is 12:12am PST in winter and 1:12am PDT in summer. Either way
@@ -23,11 +23,12 @@ on:
         description: "Which games to crown"
         required: false
         type: choice
-        default: both
+        default: all
         options:
-          - both
+          - all
           - wordle
           - connections
+          - krillion
       force:
         description: "Force: re-crown even if the day is already recorded"
         required: false
@@ -59,6 +60,7 @@ jobs:
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
           WORDLE_ROLE_ID: ${{ secrets.WORDLE_ROLE_ID }}
           CONNECTIONS_ROLE_ID: ${{ secrets.CONNECTIONS_ROLE_ID }}
+          KRILLION_ROLE_ID: ${{ secrets.KRILLION_ROLE_ID }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
@@ -70,6 +72,6 @@ jobs:
         run: |
           git config user.name "wordle-winner-bot"
           git config user.email "wordle-winner-bot@users.noreply.github.com"
-          git add wins.json connections-wins.json README.md
+          git add wins.json connections-wins.json krillion-wins.json README.md
           git diff --cached --quiet || git commit -m "Record winners for $(date -u +%F) [skip ci]"
           git push

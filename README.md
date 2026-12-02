@@ -1,18 +1,22 @@
-# Wordle Winner bot
+# Daily Game Winner bot
 
 Once a day, just after midnight Pacific time, this bot scans a Discord channel
-for yesterday's Wordle and Connections scores, gives everyone tied at the
-best score the prize role, records the win, and announces it in the channel.
+for yesterday's Wordle, Connections, and Krillion scores, gives everyone tied
+at the winning score the prize role, records the win, and announces it in the
+channel.
 
 - **Wordle:** lowest guess count wins; a failed puzzle (`X/6`) counts as 7.
   Ties share the **Wordle Winner** role, there is no tie-break.
 - **Connections:** fewest guesses wins, where guesses is the number of rows
   in the share (4 is a perfect solve, 8 is a failure). Ties share the
   **Connections Connoisseur** role, there is no tie-break.
+- **Krillion:** highest numeric score wins. Ties share the **Krillion King**
+  role, there is no tie-break.
 
 There is no always-on server. A scheduled GitHub Actions run wakes the bot up,
-it does its job, and exits. Stats live in `wins.json` (Wordle) and
-`connections-wins.json` (Connections) in this repo.
+it does its job, and exits. Stats live in `wins.json` (Wordle),
+`connections-wins.json` (Connections), and `krillion-wins.json` (Krillion)
+in this repo.
 
 ## Leaderboard
 
@@ -41,6 +45,12 @@ it does its job, and exits. Stats live in `wins.json` (Wordle) and
 | Kev | 2 | 0 |
 <!-- CONNECTIONS_LEADERBOARD:END -->
 
+### Krillion
+
+<!-- KRILLION_LEADERBOARD:START -->
+_No winners yet._
+<!-- KRILLION_LEADERBOARD:END -->
+
 ## Setup
 
 ### 1. Create the bot
@@ -56,8 +66,9 @@ it does its job, and exits. Stats live in `wins.json` (Wordle) and
 
 ### 2. Create the roles and invite the bot
 
-1. In your server, create the roles **Wordle Winner** and
-   **Connections Connoisseur** (any color, no special permissions needed).
+1. In your server, create the roles **Wordle Winner**,
+   **Connections Connoisseur**, and **Krillion King** (any color, no special
+   permissions needed).
 2. Invite the bot with this link (replace `YOUR_CLIENT_ID` with the
    Application ID from the portal's General Information page):
 
@@ -65,7 +76,7 @@ it does its job, and exits. Stats live in `wins.json` (Wordle) and
 
    That grants View Channel, Send Messages, Read Message History, and
    Manage Roles.
-3. In **Server Settings > Roles**, drag the bot's role **above** both prize
+3. In **Server Settings > Roles**, drag the bot's role **above** all prize
    roles. Discord will not let a bot manage a role ranked above its own,
    and the failure shows up as a confusing 403 error.
 
@@ -83,9 +94,10 @@ Push this folder to a repo, then add repository secrets
 | --- | --- |
 | `DISCORD_TOKEN` | the bot token from step 1 |
 | `GUILD_ID` | the server ID |
-| `CHANNEL_ID` | the channel ID (Wordle and Connections are posted here) |
+| `CHANNEL_ID` | the channel ID where game results are posted |
 | `WORDLE_ROLE_ID` | the Wordle Winner role ID (optional; if empty the bot finds it by name) |
 | `CONNECTIONS_ROLE_ID` | the Connections Connoisseur role ID (optional; if empty the bot finds it by name) |
+| `KRILLION_ROLE_ID` | the Krillion King role ID (optional; if empty the bot finds it by name) |
 
 Then go to Settings > Actions > General > Workflow permissions and set
 **Read and write permissions**, so the workflow can commit the updated
@@ -105,8 +117,8 @@ which is also how you backfill past winners: run it once per past day.
 Tick the dry run box to test without changing anything: the bot still logs
 in and scans the channel, but it changes no roles, writes no files, and
 sends no announcement, and the log shows what it would have done. Use the
-games dropdown to run only Wordle or only Connections, which is handy for
-testing one game without touching the other. Check the run log and the
+games dropdown to run only one game, which is handy for testing one game
+without touching the others. Check the run log and the
 channel to confirm the roles were assigned.
 
 Re-running a day that is already recorded in the wins log is a no-op: the
@@ -127,6 +139,7 @@ python bot.py --date 2026-11-09             # crowns that day for real
 python bot.py --date 2026-11-09 --force     # re-crown a day already in the wins log
 python bot.py --games connections --dry-run  # dry run Connections only
 python bot.py --games wordle                 # crown Wordle only, for real
+python bot.py --games krillion --dry-run     # dry run Krillion only
 ```
 
 With no `--date`, it crowns yesterday (Pacific time).
@@ -151,11 +164,16 @@ With no `--date`, it crowns yesterday (Pacific time).
 - `bot.py` is a one-shot script, not a long-running process. It logs in,
   scans the channel history between Pacific midnight and the next midnight,
   and logs out. One history pass serves every game.
+- Every recognized result is printed with the game, player name and ID,
+  puzzle number, parsed score, and whether it was kept, replaced a prior
+  best, or was ignored because it was not the player's best for that puzzle.
+  Unrecognized messages and bot messages are not logged.
 - Games are defined in one place (`GAMES` in `bot.py`): each entry holds
-  its parser, puzzle numbering, role, wins log, and announcement section.
+  its parser, puzzle numbering, score direction, role, wins log, and
+  announcement section.
   To add a game, add one entry; the client handles the shared scan,
   crowning, and announcement. The `--games` flag and the Actions dropdown
-  offer one choice per game, plus `both`.
+  offer one choice per game, plus `all`.
 - Wordle scores are parsed from the share text (`Wordle 1,234 3/6`,
   `X/6` for a failed puzzle). A user posting twice keeps their best score.
   The puzzle number is checked against the expected number for the day
@@ -166,12 +184,16 @@ With no `--date`, it crowns yesterday (Pacific time).
   score is the row count: 4 is perfect, 8 is a failure. The puzzle number
   is checked the same way (Connections #1 was 12 June 2023). The Sports
   Edition is ignored.
+- Krillion scores are parsed from the pasted result (`Krillion #139 🦐`,
+  followed by its numeric score). The highest score wins; repeated posts
+  keep each user's highest score. Since no puzzle-number calendar is
+  configured, the highest Krillion puzzle number posted that day is used.
 - Each win appends one record to `wins.json` (Wordle) or
-  `connections-wins.json` (Connections): date, puzzle, user ID, display
-  name, score, message ID. Standings, current streaks, and best scores are
-  computed from those logs, and the README tables above are refreshed on
-  every run.
-- The two games are crowned independently in the same run and announced in
+  `connections-wins.json` (Connections) or `krillion-wins.json` (Krillion):
+  date, puzzle, user ID, display name, score, message ID. Standings,
+  current streaks, and best scores are computed from those logs, and the
+  README tables above are refreshed on every run.
+- Each game is crowned independently in the same run and announced in
   one combined, silent message. If one game has no scores that day, its
   section is left out; if a game's role is missing or a role change fails,
   the other game still crowns and the run reports the error.

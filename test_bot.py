@@ -3,18 +3,25 @@
 Run: python test_bot.py (needs discord.py and python-dotenv installed).
 """
 
+from contextlib import redirect_stdout
 from datetime import date
+from io import StringIO
+from types import SimpleNamespace
 
 from bot import (
+    GAMES,
     already_crowned,
     choose_puzzle,
     day_bounds,
     expected_connections_number,
     expected_puzzle_number,
     games_to_run,
+    is_better_score,
     parse_connections,
+    parse_krillion,
     parse_wordle,
     pick_winners,
+    record_result,
 )
 
 
@@ -108,6 +115,18 @@ def test_parse_connections_rejects():
     assert parse_connections("") is None
 
 
+def test_parse_krillion():
+    share = "Krillion #139 🦐\n360\n\n🦑🐟🏮🐟🏮🫧🦑"
+    assert parse_krillion(share) == (139, 360)
+    assert parse_krillion("nice run!\nKrillion #1,039 🦐\n1,200\n\n🦑") == (
+        1039,
+        1200,
+    )
+    assert parse_krillion("Krillion #139\nnot a score\n\n🦑") is None
+    assert parse_krillion("Krillion: #139 🦐\n360\n\n🦑") is None
+    assert parse_krillion("") is None
+
+
 def test_expected_connections_number():
     # Verified against dated answer guides: #367 was 12 June 2024,
     # #1245 was 7 Nov 2026, #1248 was 10 Nov 2026.
@@ -121,6 +140,7 @@ def test_expected_connections_number():
 def test_choose_puzzle():
     assert choose_puzzle({1248, 1200}, 1248) == 1248
     assert choose_puzzle({1200}, 1248) == 1200
+    assert choose_puzzle({139, 140}, None) == 140
 
 
 def test_pick_winners():
@@ -135,29 +155,64 @@ def test_pick_winners():
     best, winners = pick_winners({1: (8, "a"), 2: (7, "b")})
     assert best == 7
     assert winners == [(2, "b")]
+    best, winners = pick_winners(
+        {1: (360, "a"), 2: (420, "b"), 3: (420, "c")},
+        higher_is_better=True,
+    )
+    assert best == 420
+    assert sorted(user_id for user_id, _ in winners) == [2, 3]
+    assert is_better_score(420, 360, higher_is_better=True)
+    assert not is_better_score(360, 420, higher_is_better=True)
+
+
+def test_record_result_logs_kept_and_ignored_shares():
+    results = {}
+    krillion = next(game for game in GAMES if game.key == "krillion")
+    author = SimpleNamespace(id=42, display_name="Player")
+    messages = [SimpleNamespace(author=author) for _ in range(3)]
+    output = StringIO()
+
+    with redirect_stdout(output):
+        record_result(results, krillion, messages[0], 139, 360)
+        record_result(results, krillion, messages[1], 139, 300)
+        record_result(results, krillion, messages[2], 139, 420)
+
+    assert results[(139, 42)] == (420, messages[2])
+    assert output.getvalue().splitlines() == [
+        "Found Krillion result: Player (ID 42), puzzle #139, score=360; "
+        "kept as current best.",
+        "Found Krillion result: Player (ID 42), puzzle #139, score=300; "
+        "ignored; current best score=360.",
+        "Found Krillion result: Player (ID 42), puzzle #139, score=420; "
+        "replaced previous best score=360.",
+    ]
 
 
 def test_games_to_run():
     assert games_to_run("wordle") == {"wordle"}
     assert games_to_run("connections") == {"connections"}
-    assert games_to_run("both") == {"wordle", "connections"}
-    assert games_to_run("") == {"wordle", "connections"}
+    assert games_to_run("krillion") == {"krillion"}
+    assert games_to_run("all") == {"wordle", "connections", "krillion"}
+    assert games_to_run("") == {"wordle", "connections", "krillion"}
 
 
 def test_game_registry():
     from bot import GAMES
 
     keys = [game.key for game in GAMES]
-    assert keys == ["wordle", "connections"]
-    assert games_to_run("both") == set(keys)
-    wordle, connections = GAMES
+    assert keys == ["wordle", "connections", "krillion"]
+    assert games_to_run("all") == set(keys)
+    wordle, connections, krillion = GAMES
     assert wordle.role_id_env == "WORDLE_ROLE_ID"
     assert wordle.role_name_env == "WORDLE_ROLE_NAME"
     assert connections.role_id_env == "CONNECTIONS_ROLE_ID"
     assert connections.role_name_env == "CONNECTIONS_ROLE_NAME"
+    assert krillion.role_id_env == "KRILLION_ROLE_ID"
+    assert krillion.role_name_env == "KRILLION_ROLE_NAME"
+    assert krillion.high_score_wins is True
     for game in GAMES:
         assert callable(game.parse)
-        assert callable(game.expected_number)
+        assert game.expected_number is None or callable(game.expected_number)
         assert callable(game.section)
         assert game.default_role_name
         assert game.score_field
@@ -188,9 +243,11 @@ if __name__ == "__main__":
         test_parse_connections_failed,
         test_parse_connections_with_commentary,
         test_parse_connections_rejects,
+        test_parse_krillion,
         test_expected_connections_number,
         test_choose_puzzle,
         test_pick_winners,
+        test_record_result_logs_kept_and_ignored_shares,
         test_games_to_run,
         test_game_registry,
         test_already_crowned,

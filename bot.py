@@ -1,9 +1,9 @@
-"""Wordle Winner bot.
+"""Daily game winner bot.
 
 One-shot script, meant to be run once a day by a scheduler (GitHub Actions).
-It wakes up, scans a Discord channel for yesterday's Wordle and Connections
-scores (Pacific time), crowns everyone tied at the best score, records the
-wins, announces the results, and exits.
+It wakes up, scans a Discord channel for yesterday's Wordle, Connections,
+and Krillion scores (Pacific time), crowns the winners, records the wins,
+announces the results, and exits.
 
 Wordle: fewest guesses wins. A failed puzzle ("X/6") counts as 7, so it
 always loses to any solved puzzle. Ties share the role, no tie-break.
@@ -11,6 +11,8 @@ always loses to any solved puzzle. Ties share the role, no tie-break.
 Connections: fewest guesses wins, where guesses is the number of rows in
 the share (4 is a perfect solve, 8 is a failure: 4 mistakes plus the groups
 the game reveals). Ties share the role, no tie-break.
+
+Krillion: highest numeric score wins. Ties share the role, no tie-break.
 
 Structure: one client owns the shared flow (one login, one channel scan,
 one combined announcement). Each game is a `Game` entry in `GAMES` below,
@@ -20,11 +22,13 @@ section. To add a game, add one entry; nothing else changes.
 Configuration (environment variables; see .env.example):
     DISCORD_TOKEN         bot token from the Discord Developer Portal
     GUILD_ID              server ID
-    CHANNEL_ID            Wordle/Connections channel ID
+    CHANNEL_ID            game scores channel ID
     WORDLE_ROLE_ID        optional; if empty, the Wordle role is found by name
     WORDLE_ROLE_NAME      optional, default "Wordle Winner"
     CONNECTIONS_ROLE_ID   optional; if empty, the Connections role is found by name
     CONNECTIONS_ROLE_NAME optional, default "Connections Connoisseur"
+    KRILLION_ROLE_ID      optional; if empty, the Krillion role is found by name
+    KRILLION_ROLE_NAME    optional, default "Krillion King"
 
 Usage:
     python bot.py                          # crown yesterday (Pacific time)
@@ -33,6 +37,7 @@ Usage:
     python bot.py --date 2026-11-09 --force      # re-crown a day already in the wins log
     python bot.py --games connections --dry-run  # dry run Connections only
     python bot.py --games wordle                 # crown Wordle only, for real
+    python bot.py --games krillion --dry-run     # dry run Krillion only
 
 Exit codes: 0 success (including "no scores today"), 1 error, 2 bad config.
 """
@@ -63,6 +68,7 @@ README_PATH = BASE_DIR / "README.md"
 
 DEFAULT_WORDLE_ROLE_NAME = "Wordle Winner"
 DEFAULT_CONNECTIONS_ROLE_NAME = "Connections Connoisseur"
+DEFAULT_KRILLION_ROLE_NAME = "Krillion King"
 # A normal run takes seconds. Fail loudly instead of hanging forever, so a
 # stuck scheduled run shows up as failed instead of burning Actions minutes.
 RUN_TIMEOUT_SECONDS = 300
@@ -80,11 +86,17 @@ CONNECTIONS_HEADER_RE = re.compile(
     r"^Connections[ \t]*\nPuzzle[ \t]*#[ \t]*([\d,]+)[ \t]*$", re.MULTILINE
 )
 CONNECTIONS_SQUARES = "🟨🟩🟦🟪"
+KRILLION_RE = re.compile(
+    r"^Krillion[ \t]+#([\d,]+)(?:[ \t]+🦐)?[ \t]*\r?\n[ \t]*([\d,]+)[ \t]*$",
+    re.MULTILINE,
+)
 
 LEADERBOARD_START = "<!-- LEADERBOARD:START -->"
 LEADERBOARD_END = "<!-- LEADERBOARD:END -->"
 CONNECTIONS_LEADERBOARD_START = "<!-- CONNECTIONS_LEADERBOARD:START -->"
 CONNECTIONS_LEADERBOARD_END = "<!-- CONNECTIONS_LEADERBOARD:END -->"
+KRILLION_LEADERBOARD_START = "<!-- KRILLION_LEADERBOARD:START -->"
+KRILLION_LEADERBOARD_END = "<!-- KRILLION_LEADERBOARD:END -->"
 
 
 def parse_wordle(text):
@@ -125,6 +137,16 @@ def parse_connections(text):
     return puzzle, len(rows)
 
 
+def parse_krillion(text):
+    """Return (puzzle_number, score) for a Krillion share, or None."""
+    match = KRILLION_RE.search(text or "")
+    if not match:
+        return None
+    puzzle = int(match.group(1).replace(",", ""))
+    score = int(match.group(2).replace(",", ""))
+    return puzzle, score
+
+
 def expected_puzzle_number(day):
     """Wordle #0 was 19 June 2021; the number increments daily."""
     return (day - date(2021, 6, 19)).days
@@ -143,17 +165,28 @@ def day_bounds(day):
 
 def choose_puzzle(puzzles, expected):
     """The day's puzzle number: the expected one if anyone posted it,
-    otherwise the highest number seen (a late post of an old puzzle)."""
-    return expected if expected in puzzles else max(puzzles)
+    otherwise the highest number seen (a late post of an old puzzle).
+
+    Games without a known puzzle-number calendar pass expected=None.
+    """
+    if expected is not None and expected in puzzles:
+        return expected
+    return max(puzzles)
 
 
-def pick_winners(day_results):
+def is_better_score(candidate, incumbent, higher_is_better=False):
+    """Return whether candidate should replace incumbent for this game."""
+    return candidate > incumbent if higher_is_better else candidate < incumbent
+
+
+def pick_winners(day_results, higher_is_better=False):
     """(best score, [(user_id, message)]) for one day's results.
 
-    day_results maps user_id -> (score, message). Lowest score wins;
-    everyone tied at it wins.
+    day_results maps user_id -> (score, message). Everyone tied at the
+    winning score wins.
     """
-    best = min(score for score, _ in day_results.values())
+    scores = (score for score, _ in day_results.values())
+    best = max(scores) if higher_is_better else min(scores)
     winners = [
         (user_id, message)
         for user_id, (score, message) in day_results.items()
@@ -332,6 +365,23 @@ def connections_section(target_day, info):
     )
 
 
+def krillion_section(target_day, info):
+    winners, best, data = info["winners"], info["best"], info["data"]
+    mentions = ", ".join(message.author.mention for _, message in winners)
+    if len(winners) == 1:
+        headline = f"{mentions} takes the crown with {best} points!"
+    else:
+        headline = (
+            f"{mentions} share the crown with {best} points! "
+            "(Tied scores share the role.)"
+        )
+    return (
+        f"🦐 **Krillion, {target_day:%B %d, %Y}**\n"
+        f"{headline}\n\n"
+        f"**All-time standings**\n{format_standings(data)}"
+    )
+
+
 @dataclass
 class Game:
     """Everything that differs between games.
@@ -340,17 +390,15 @@ class Game:
     combined announcement. A Game owns only its own parsing, scoring, role,
     wins log, and announcement section.
 
-    To add a game (Strands, Sudoku, ...): write a parse function that turns
-    a share's text into (puzzle_number, score) or None (lower score wins),
-    an expected_number function for the puzzle of a given day, and a section
-    builder for the announcement, then add one Game entry to GAMES below.
-    Nothing else changes.
+    To add a game (Strands, Sudoku, ...): write a parser, configure its
+    puzzle numbering and score direction, and add a section builder and
+    Game entry to GAMES below. Nothing else changes.
     """
 
     key: str  # "wordle", used by --games and the Actions dropdown
     name: str  # "Wordle", display name
     parse: Callable[[str], tuple[int, int] | None]
-    expected_number: Callable[[date], int]
+    expected_number: Callable[[date], int] | None
     role_id_env: str  # env var holding the role ID, e.g. "WORDLE_ROLE_ID"
     role_name_env: str  # env var holding the role name override
     default_role_name: str
@@ -358,6 +406,7 @@ class Game:
     leaderboard_markers: tuple[str, str]
     score_field: str  # field name for the score in the wins log
     section: Callable[[date, dict], str]  # (target_day, info) -> announcement text
+    high_score_wins: bool = False
 
 
 GAMES = [
@@ -390,9 +439,48 @@ GAMES = [
         score_field="guesses",
         section=connections_section,
     ),
+    Game(
+        key="krillion",
+        name="Krillion",
+        parse=parse_krillion,
+        expected_number=None,
+        role_id_env="KRILLION_ROLE_ID",
+        role_name_env="KRILLION_ROLE_NAME",
+        default_role_name=DEFAULT_KRILLION_ROLE_NAME,
+        wins_path=BASE_DIR / "krillion-wins.json",
+        leaderboard_markers=(
+            KRILLION_LEADERBOARD_START,
+            KRILLION_LEADERBOARD_END,
+        ),
+        score_field="score",
+        section=krillion_section,
+        high_score_wins=True,
+    ),
 ]
 
 GAME_KEYS = [game.key for game in GAMES]
+
+
+def record_result(results, game, message, puzzle, score):
+    """Keep the player's best score for a puzzle and log every parsed share."""
+    key = (puzzle, message.author.id)
+    previous = results.get(key)
+    keep_result = previous is None or is_better_score(
+        score, previous[0], game.high_score_wins
+    )
+    if keep_result:
+        results[key] = (score, message)
+
+    if previous is None:
+        status = "kept as current best"
+    elif keep_result:
+        status = f"replaced previous best score={previous[0]}"
+    else:
+        status = f"ignored; current best score={previous[0]}"
+    print(
+        f"Found {game.name} result: {message.author.display_name} "
+        f"(ID {message.author.id}), puzzle #{puzzle}, score={score}; {status}."
+    )
 
 
 def games_to_run(games):
@@ -403,7 +491,7 @@ def games_to_run(games):
 
 
 class WordleBot(discord.Client):
-    def __init__(self, *, target_day, dry_run, games="both", force=False):
+    def __init__(self, *, target_day, dry_run, games="all", force=False):
         intents = discord.Intents.default()
         intents.message_content = True
         intents.members = True
@@ -456,7 +544,11 @@ class WordleBot(discord.Client):
             )
             return None, False
 
-        expected = game.expected_number(self.target_day)
+        expected = (
+            game.expected_number(self.target_day)
+            if game.expected_number is not None
+            else None
+        )
         puzzles = {puzzle for puzzle, _ in results}
         puzzle = choose_puzzle(puzzles, expected)
         day_results = {
@@ -464,7 +556,9 @@ class WordleBot(discord.Client):
             for (result_puzzle, user_id), (score, message) in results.items()
             if result_puzzle == puzzle
         }
-        best, winners = pick_winners(day_results)
+        best, winners = pick_winners(
+            day_results, higher_is_better=game.high_score_wins
+        )
         winner_names = ", ".join(
             message.author.display_name for _, message in winners
         )
@@ -535,7 +629,11 @@ class WordleBot(discord.Client):
         selected = [game for game in GAMES if game.key in self.games]
         start, end = day_bounds(self.target_day)
         expected_bits = ", ".join(
-            f"{game.name} #{game.expected_number(self.target_day)}"
+            (
+                f"{game.name} #{game.expected_number(self.target_day)}"
+                if game.expected_number is not None
+                else f"{game.name} latest puzzle"
+            )
             for game in selected
         )
         print(
@@ -554,9 +652,7 @@ class WordleBot(discord.Client):
                 parsed = game.parse(message.content)
                 if parsed is not None:
                     puzzle, score = parsed
-                    key = (puzzle, message.author.id)
-                    if key not in results[game.key] or score < results[game.key][key][0]:
-                        results[game.key][key] = (score, message)
+                    record_result(results[game.key], game, message, puzzle, score)
 
         errors = False
         sections = []
@@ -583,7 +679,7 @@ class WordleBot(discord.Client):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Crown the daily Wordle Winner.")
+    parser = argparse.ArgumentParser(description="Crown daily game winners.")
     parser.add_argument(
         "--date",
         help="Target day as YYYY-MM-DD (default: yesterday, Pacific time)",
@@ -595,9 +691,9 @@ def main():
     )
     parser.add_argument(
         "--games",
-        choices=[*GAME_KEYS, "both"],
-        default="both",
-        help="Which games to crown (default: both)",
+        choices=[*GAME_KEYS, "all"],
+        default="all",
+        help="Which games to crown (default: all)",
     )
     parser.add_argument(
         "--force",
