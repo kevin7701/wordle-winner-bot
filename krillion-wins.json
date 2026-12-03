@@ -1,3 +1,12 @@
 {
-  "winners": []
+  "winners": [
+    {
+      "date": "2026-12-02",
+      "puzzle": 140,
+      "user_id": 320762218507534338,
+      "display_name": "lacasse",
+      "score": 305,
+      "message_id": 1577822750985166859
+    }
+  ]
 }
