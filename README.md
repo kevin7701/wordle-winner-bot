@@ -25,12 +25,12 @@ in this repo.
 <!-- LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 13 | 1 |
+| lacasse | 13 | 0 |
 | brioche | 12 | 0 |
-| suv | 9 | 1 |
-| bluenuke0 | 7 | 0 |
+| suv | 10 | 2 |
+| bluenuke0 | 8 | 1 |
+| Kev | 7 | 1 |
 | gh0st | 6 | 0 |
-| Kev | 6 | 0 |
 | duskyh | 2 | 0 |
 <!-- LEADERBOARD:END -->
 
@@ -39,7 +39,7 @@ in this repo.
 <!-- CONNECTIONS_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 17 | 2 |
+| lacasse | 18 | 1 |
 | bluenuke0 | 2 | 0 |
 | gh0st | 2 | 0 |
 | Kev | 2 | 0 |
