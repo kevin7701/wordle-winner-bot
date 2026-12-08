@@ -25,11 +25,11 @@ in this repo.
 <!-- LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 15 | 2 |
-| brioche | 12 | 0 |
-| suv | 12 | 1 |
-| bluenuke0 | 9 | 1 |
-| Kev | 8 | 1 |
+| lacasse | 15 | 0 |
+| brioche | 13 | 1 |
+| suv | 13 | 2 |
+| bluenuke0 | 9 | 0 |
+| Kev | 9 | 2 |
 | gh0st | 6 | 0 |
 | duskyh | 2 | 0 |
 <!-- LEADERBOARD:END -->
@@ -39,11 +39,11 @@ in this repo.
 <!-- CONNECTIONS_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 20 | 0 |
+| lacasse | 21 | 1 |
 | bluenuke0 | 2 | 0 |
 | gh0st | 2 | 0 |
 | Kev | 2 | 0 |
-| brioche | 1 | 1 |
+| brioche | 1 | 0 |
 <!-- CONNECTIONS_LEADERBOARD:END -->
 
 ### Krillion
@@ -51,7 +51,7 @@ in this repo.
 <!-- KRILLION_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 3 | 1 |
+| lacasse | 4 | 2 |
 | bluenuke0 | 1 | 0 |
 <!-- KRILLION_LEADERBOARD:END -->
 
