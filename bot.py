@@ -165,13 +165,20 @@ def day_bounds(day):
 
 def choose_puzzle(puzzles, expected):
     """The day's puzzle number: the expected one if anyone posted it,
-    otherwise the highest number seen (a late post of an old puzzle).
+    or the highest number seen for games without a known puzzle calendar.
 
     Games without a known puzzle-number calendar pass expected=None.
     """
-    if expected is not None and expected in puzzles:
-        return expected
+    if expected is not None:
+        return expected if expected in puzzles else None
     return max(puzzles)
+
+
+def puzzle_matches_day(game, puzzle, day):
+    """Whether a puzzle number matches the target day when its calendar is known."""
+    if game.expected_number is None:
+        return True
+    return puzzle == game.expected_number(day)
 
 
 def is_better_score(candidate, incumbent, higher_is_better=False):
@@ -652,6 +659,14 @@ class WordleBot(discord.Client):
                 parsed = game.parse(message.content)
                 if parsed is not None:
                     puzzle, score = parsed
+                    if not puzzle_matches_day(game, puzzle, self.target_day):
+                        expected = game.expected_number(self.target_day)
+                        print(
+                            f"Ignored {game.name} result from "
+                            f"{message.author.display_name}: puzzle #{puzzle}; "
+                            f"expected #{expected} for {self.target_day}."
+                        )
+                        continue
                     record_result(results[game.key], game, message, puzzle, score)
 
         errors = False

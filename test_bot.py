@@ -4,7 +4,7 @@ Run: python test_bot.py (needs discord.py and python-dotenv installed).
 """
 
 from contextlib import redirect_stdout
-from datetime import date
+from datetime import date, timedelta
 from io import StringIO
 from types import SimpleNamespace
 
@@ -21,6 +21,7 @@ from bot import (
     parse_krillion,
     parse_wordle,
     pick_winners,
+    puzzle_matches_day,
     record_result,
 )
 
@@ -139,8 +140,23 @@ def test_expected_connections_number():
 
 def test_choose_puzzle():
     assert choose_puzzle({1248, 1200}, 1248) == 1248
-    assert choose_puzzle({1200}, 1248) == 1200
+    assert choose_puzzle({1200}, 1248) is None
     assert choose_puzzle({139, 140}, None) == 140
+
+
+def test_puzzle_matches_day():
+    wordle, connections, krillion = GAMES
+    day = date(2026, 11, 10)
+
+    assert puzzle_matches_day(wordle, expected_puzzle_number(day), day)
+    assert not puzzle_matches_day(
+        wordle, expected_puzzle_number(day + timedelta(days=1)), day
+    )
+    assert puzzle_matches_day(connections, expected_connections_number(day), day)
+    assert not puzzle_matches_day(
+        connections, expected_connections_number(day) + 1, day
+    )
+    assert puzzle_matches_day(krillion, 999999, day)
 
 
 def test_pick_winners():
@@ -246,6 +262,7 @@ if __name__ == "__main__":
         test_parse_krillion,
         test_expected_connections_number,
         test_choose_puzzle,
+        test_puzzle_matches_day,
         test_pick_winners,
         test_record_result_logs_kept_and_ignored_shares,
         test_games_to_run,

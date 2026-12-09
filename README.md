@@ -180,14 +180,14 @@ With no `--date`, it crowns yesterday (Pacific time).
   offer one choice per game, plus `all`.
 - Wordle scores are parsed from the share text (`Wordle 1,234 3/6`,
   `X/6` for a failed puzzle). A user posting twice keeps their best score.
-  The puzzle number is checked against the expected number for the day
-  (Wordle #0 was 19 June 2021), so a late post of an old puzzle does not
-  count.
+  The puzzle number must match the expected number for the target day
+  (Wordle #0 was 19 June 2021); shares for another day are ignored.
 - Connections scores are parsed from the share text (`Connections`,
   `Puzzle #1,248`, then one row of four colored squares per guess). The
   score is the row count: 4 is perfect, 8 is a failure. The puzzle number
-  is checked the same way (Connections #1 was 12 June 2023). The Sports
-  Edition is ignored.
+  must match the expected number for the target day (Connections #1 was
+  12 June 2023); shares for another day are ignored. The Sports Edition is
+  ignored.
 - Krillion scores are parsed from the pasted result (`Krillion #139 🦐`,
   followed by its numeric score). The highest score wins; repeated posts
   keep each user's highest score. Since no puzzle-number calendar is
