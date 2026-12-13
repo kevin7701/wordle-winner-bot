@@ -71,6 +71,22 @@
       "display_name": "Kev",
       "score": 300,
       "message_id": 1581212725910970389
+    },
+    {
+      "date": "2026-12-12",
+      "puzzle": 150,
+      "user_id": 320762218507534338,
+      "display_name": "lacasse",
+      "score": 385,
+      "message_id": 1581239493904830517
+    },
+    {
+      "date": "2026-12-12",
+      "puzzle": 150,
+      "user_id": 79833124820746240,
+      "display_name": "brioche",
+      "score": 385,
+      "message_id": 1581405484043468985
     }
   ]
 }

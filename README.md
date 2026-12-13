@@ -27,11 +27,11 @@ in this repo.
 | --- | ---: | ---: |
 | brioche | 15 | 0 |
 | lacasse | 15 | 0 |
-| suv | 14 | 0 |
+| suv | 15 | 1 |
 | Kev | 10 | 0 |
 | bluenuke0 | 9 | 0 |
 | gh0st | 7 | 0 |
-| duskyh | 4 | 2 |
+| duskyh | 4 | 0 |
 <!-- LEADERBOARD:END -->
 
 ### Connections
@@ -40,7 +40,7 @@ in this repo.
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
 | lacasse | 21 | 0 |
-| brioche | 4 | 3 |
+| brioche | 5 | 1 |
 | bluenuke0 | 2 | 0 |
 | gh0st | 2 | 0 |
 | Kev | 2 | 0 |
@@ -51,11 +51,11 @@ in this repo.
 <!-- KRILLION_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 4 | 0 |
+| lacasse | 5 | 1 |
+| brioche | 2 | 1 |
 | gh0st | 2 | 0 |
 | bluenuke0 | 1 | 0 |
-| brioche | 1 | 0 |
-| Kev | 1 | 1 |
+| Kev | 1 | 0 |
 <!-- KRILLION_LEADERBOARD:END -->
 
 ## Setup
