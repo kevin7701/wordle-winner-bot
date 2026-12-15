@@ -13,6 +13,7 @@ from game_logic import (
     choose_puzzle,
     day_bounds,
     expected_connections_number,
+    expected_krillion_number,
     expected_puzzle_number,
     game_message_in_window,
     game_search_start,
@@ -140,6 +141,12 @@ def test_expected_connections_number():
     assert expected_connections_number(date(2026, 11, 10)) == 1248
 
 
+def test_expected_krillion_number():
+    assert expected_krillion_number(date(2026, 12, 13)) == 152
+    assert expected_krillion_number(date(2026, 12, 14)) == 153
+    assert expected_krillion_number(date(2026, 12, 15)) == 154
+
+
 def test_choose_puzzle():
     assert choose_puzzle({1248, 1200}, 1248) == 1248
     assert choose_puzzle({1200}, 1248) is None
@@ -158,7 +165,10 @@ def test_puzzle_matches_day():
     assert not puzzle_matches_day(
         connections, expected_connections_number(day) + 1, day
     )
-    assert puzzle_matches_day(krillion, 999999, day)
+    assert puzzle_matches_day(krillion, expected_krillion_number(day), day)
+    assert not puzzle_matches_day(
+        krillion, expected_krillion_number(day) + 1, day
+    )
 
 
 def test_pick_winners():
@@ -283,7 +293,7 @@ def test_game_message_windows():
 
     assert game_search_start(wordle, start) == start - timedelta(hours=24)
     assert game_search_start(connections, start) == start - timedelta(hours=24)
-    assert game_search_start(krillion, start) == start
+    assert game_search_start(krillion, start) == start - timedelta(hours=24)
     dst_start, _ = day_bounds(date(2026, 3, 9))
     assert (
         dst_start.astimezone(timezone.utc)
@@ -295,7 +305,7 @@ def test_game_message_windows():
     assert game_message_in_window(
         connections, previous_day_message, start, end
     )
-    assert not game_message_in_window(
+    assert game_message_in_window(
         krillion, previous_day_message, start, end
     )
     assert game_message_in_window(wordle, start, start, end)
@@ -316,6 +326,7 @@ if __name__ == "__main__":
         test_parse_connections_rejects,
         test_parse_krillion,
         test_expected_connections_number,
+        test_expected_krillion_number,
         test_choose_puzzle,
         test_puzzle_matches_day,
         test_pick_winners,

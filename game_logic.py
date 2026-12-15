@@ -14,6 +14,8 @@ DEFAULT_WORDLE_ROLE_NAME = "Wordle Winner"
 DEFAULT_CONNECTIONS_ROLE_NAME = "Connections Connoisseur"
 DEFAULT_KRILLION_ROLE_NAME = "Krillion King"
 PUZZLE_LOOKBACK = timedelta(hours=24)
+KRILLION_REFERENCE_DAY = date(2026, 12, 14)
+KRILLION_REFERENCE_NUMBER = 153
 
 WORDLE_RE = re.compile(r"Wordle\s+([\d,]+)\s+([1-6X])/6\*?")
 CONNECTIONS_HEADER_RE = re.compile(
@@ -91,6 +93,11 @@ def expected_connections_number(day):
     return (day - date(2023, 6, 12)).days + 1
 
 
+def expected_krillion_number(day):
+    """Krillion #153 was 14 December 2026; the number increments daily."""
+    return KRILLION_REFERENCE_NUMBER + (day - KRILLION_REFERENCE_DAY).days
+
+
 def day_bounds(day):
     """Start (inclusive) and end (exclusive) of a Pacific-time day, tz-aware."""
     start = datetime.combine(day, time.min, tzinfo=PACIFIC)
@@ -99,7 +106,7 @@ def day_bounds(day):
 
 def game_search_start(game, start):
     """Start of the message window for a game."""
-    if game.key in ("wordle", "connections"):
+    if game.expected_number is not None:
         return (
             start.astimezone(timezone.utc) - PUZZLE_LOOKBACK
         ).astimezone(PACIFIC)
@@ -305,7 +312,7 @@ GAMES = [
         key="krillion",
         name="Krillion",
         parse=parse_krillion,
-        expected_number=None,
+        expected_number=expected_krillion_number,
         role_id_env="KRILLION_ROLE_ID",
         role_name_env="KRILLION_ROLE_NAME",
         default_role_name=DEFAULT_KRILLION_ROLE_NAME,

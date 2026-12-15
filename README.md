@@ -169,12 +169,12 @@ With no `--date`, it crowns yesterday (Pacific time).
 ## How it works
 
 - `bot.py` is a one-shot script, not a long-running process. It logs in,
-  scans the channel history for the target Pacific day, and logs out. Wordle
-  and Connections also include a 24-hour lookback to catch posts made before
-  Pacific midnight; their puzzle numbers determine whether a post belongs to
-  the target day. Krillion remains limited to the Pacific day. One history
-  pass serves every game. `game_logic.py` contains game rules and score
-  parsing; `storage.py` handles wins logs and leaderboard updates.
+  scans the channel history for the target Pacific day, and logs out. Wordle,
+  Connections, and Krillion include a 24-hour lookback to catch posts made
+  before Pacific midnight; their puzzle numbers determine whether a post
+  belongs to the target day. One history pass serves every game.
+  `game_logic.py` contains game rules and score parsing; `storage.py` handles
+  wins logs and leaderboard updates.
 - Every recognized result is printed with the game, player name and ID,
   puzzle number, parsed score, and whether it was kept, replaced a prior
   best, or was ignored because it was not the player's best for that puzzle.
@@ -197,8 +197,9 @@ With no `--date`, it crowns yesterday (Pacific time).
   ignored.
 - Krillion scores are parsed from the pasted result (`Krillion #139 🦐`,
   followed by its numeric score). The highest score wins; repeated posts
-  keep each user's highest score. Since no puzzle-number calendar is
-  configured, the highest Krillion puzzle number posted that day is used.
+  keep each user's highest score. Krillion #153 was 14 Dec 2026, and the
+  puzzle number increments daily; shares must match the expected number for
+  the target day.
 - Each win appends one record to `wins.json` (Wordle) or
   `connections-wins.json` (Connections) or `krillion-wins.json` (Krillion):
   date, puzzle, user ID, display name, score, message ID. Standings,
