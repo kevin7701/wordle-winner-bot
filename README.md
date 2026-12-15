@@ -14,9 +14,8 @@ channel.
   role, there is no tie-break.
 
 There is no always-on server. A scheduled GitHub Actions run wakes the bot up,
-it does its job, and exits. Stats live in `wins.json` (Wordle),
-`connections-wins.json` (Connections), and `krillion-wins.json` (Krillion)
-in this repo.
+it does its job, and exits. Stats live in `data/wordle-wins.json`,
+`data/connections-wins.json`, and `data/krillion-wins.json` in this repo.
 
 ## Leaderboard
 
@@ -202,8 +201,9 @@ With no `--date`, it crowns yesterday (Pacific time).
   puzzle number increments daily. Krillion uses Eastern-time day boundaries
   (midnight America/New_York), while Wordle and Connections use Pacific-time
   boundaries; shares must match the expected number for the target day.
-- Each win appends one record to `wins.json` (Wordle) or
-  `connections-wins.json` (Connections) or `krillion-wins.json` (Krillion):
+- Each win appends one record to `data/wordle-wins.json` (Wordle),
+  `data/connections-wins.json` (Connections), or
+  `data/krillion-wins.json` (Krillion):
   date, puzzle, user ID, display name, score, message ID. Standings,
   current streaks, and best scores are computed from those logs, and the
   README tables above are refreshed on every run.

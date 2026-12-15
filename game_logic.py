@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 PACIFIC = ZoneInfo("America/Los_Angeles")
 EASTERN = ZoneInfo("America/New_York")
 BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
 
 DEFAULT_WORDLE_ROLE_NAME = "Wordle Winner"
 DEFAULT_CONNECTIONS_ROLE_NAME = "Connections Connoisseur"
@@ -289,7 +290,7 @@ GAMES = [
         role_id_env="WORDLE_ROLE_ID",
         role_name_env="WORDLE_ROLE_NAME",
         default_role_name=DEFAULT_WORDLE_ROLE_NAME,
-        wins_path=BASE_DIR / "wins.json",
+        wins_path=DATA_DIR / "wordle-wins.json",
         leaderboard_markers=(LEADERBOARD_START, LEADERBOARD_END),
         score_field="score",
         section=wordle_section,
@@ -302,7 +303,7 @@ GAMES = [
         role_id_env="CONNECTIONS_ROLE_ID",
         role_name_env="CONNECTIONS_ROLE_NAME",
         default_role_name=DEFAULT_CONNECTIONS_ROLE_NAME,
-        wins_path=BASE_DIR / "connections-wins.json",
+        wins_path=DATA_DIR / "connections-wins.json",
         leaderboard_markers=(
             CONNECTIONS_LEADERBOARD_START,
             CONNECTIONS_LEADERBOARD_END,
@@ -318,7 +319,7 @@ GAMES = [
         role_id_env="KRILLION_ROLE_ID",
         role_name_env="KRILLION_ROLE_NAME",
         default_role_name=DEFAULT_KRILLION_ROLE_NAME,
-        wins_path=BASE_DIR / "krillion-wins.json",
+        wins_path=DATA_DIR / "krillion-wins.json",
         leaderboard_markers=(
             KRILLION_LEADERBOARD_START,
             KRILLION_LEADERBOARD_END,

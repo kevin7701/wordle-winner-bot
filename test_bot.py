@@ -269,6 +269,7 @@ def test_game_registry():
         assert callable(game.section)
         assert game.default_role_name
         assert game.score_field
+        assert game.wins_path.parent.name == "data"
         assert game.wins_path.name.endswith("wins.json")
         assert len(game.leaderboard_markers) == 2
 

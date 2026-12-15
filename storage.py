@@ -27,6 +27,7 @@ def already_crowned(data, target_day):
 
 
 def save_wins(data, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 

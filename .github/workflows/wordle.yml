@@ -72,6 +72,6 @@ jobs:
         run: |
           git config user.name "wordle-winner-bot"
           git config user.email "wordle-winner-bot@users.noreply.github.com"
-          git add wins.json connections-wins.json krillion-wins.json README.md
+          git add data/wordle-wins.json data/connections-wins.json data/krillion-wins.json README.md
           git diff --cached --quiet || git commit -m "Record winners for $(date -u +%F) [skip ci]"
           git push
