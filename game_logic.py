@@ -8,6 +8,7 @@ from typing import Callable
 from zoneinfo import ZoneInfo
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
+EASTERN = ZoneInfo("America/New_York")
 BASE_DIR = Path(__file__).resolve().parent
 
 DEFAULT_WORDLE_ROLE_NAME = "Wordle Winner"
@@ -98,9 +99,9 @@ def expected_krillion_number(day):
     return KRILLION_REFERENCE_NUMBER + (day - KRILLION_REFERENCE_DAY).days
 
 
-def day_bounds(day):
-    """Start (inclusive) and end (exclusive) of a Pacific-time day, tz-aware."""
-    start = datetime.combine(day, time.min, tzinfo=PACIFIC)
+def day_bounds(day, tz=PACIFIC):
+    """Start (inclusive) and end (exclusive) of a timezone-aware day."""
+    start = datetime.combine(day, time.min, tzinfo=tz)
     return start, start + timedelta(days=1)
 
 
@@ -109,7 +110,7 @@ def game_search_start(game, start):
     if game.expected_number is not None:
         return (
             start.astimezone(timezone.utc) - PUZZLE_LOOKBACK
-        ).astimezone(PACIFIC)
+        ).astimezone(game.timezone)
     return start
 
 
@@ -276,6 +277,7 @@ class Game:
     score_field: str
     section: Callable[[date, dict], str]
     high_score_wins: bool = False
+    timezone: ZoneInfo = PACIFIC
 
 
 GAMES = [
@@ -324,6 +326,7 @@ GAMES = [
         score_field="score",
         section=krillion_section,
         high_score_wins=True,
+        timezone=EASTERN,
     ),
 ]
 

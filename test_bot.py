@@ -9,6 +9,7 @@ from io import StringIO
 from types import SimpleNamespace
 
 from game_logic import (
+    EASTERN,
     GAMES,
     choose_puzzle,
     day_bounds,
@@ -285,6 +286,14 @@ def test_day_bounds():
     assert start.tzinfo is not None
     assert start.hour == 0 and start.minute == 0
 
+    eastern_start, eastern_end = day_bounds(date(2026, 11, 9), EASTERN)
+    assert eastern_start.tzinfo is EASTERN
+    assert eastern_start.hour == 0
+    assert (
+        eastern_start.astimezone(timezone.utc)
+        - start.astimezone(timezone.utc)
+    ) == timedelta(hours=-3)
+
 
 def test_game_message_windows():
     wordle, connections, krillion = GAMES
@@ -313,6 +322,13 @@ def test_game_message_windows():
     assert not game_message_in_window(
         wordle, start - timedelta(hours=24, seconds=1), start, end
     )
+
+    krillion_start, krillion_end = day_bounds(
+        date(2026, 11, 9), krillion.timezone
+    )
+    assert krillion.timezone is EASTERN
+    assert krillion_start.astimezone(timezone.utc).hour == 5
+    assert krillion_end.astimezone(timezone.utc).hour == 5
 
 
 if __name__ == "__main__":

@@ -205,8 +205,18 @@ class WordleBot(discord.Client):
             channel = await self.fetch_channel(channel_id)
 
         selected = [game for game in GAMES if game.key in self.games]
-        start, end = day_bounds(self.target_day)
-        history_start = min(game_search_start(game, start) for game in selected)
+        game_windows = {
+            game.key: day_bounds(self.target_day, game.timezone)
+            for game in selected
+        }
+        history_start = min(
+            game_search_start(game, game_windows[game.key][0])
+            for game in selected
+        )
+        history_end = max(
+            game_windows[game.key][1]
+            for game in selected
+        )
         expected_bits = ", ".join(
             (
                 f"{game.name} #{game.expected_number(self.target_day)}"
@@ -223,11 +233,12 @@ class WordleBot(discord.Client):
         # best score for each puzzle.
         results = {game.key: {} for game in selected}
         async for message in channel.history(
-            after=history_start, before=end, oldest_first=True
+            after=history_start, before=history_end, oldest_first=True
         ):
             if message.author.bot:
                 continue
             for game in selected:
+                start, end = game_windows[game.key]
                 if not game_message_in_window(
                     game, message.created_at, start, end
                 ):
