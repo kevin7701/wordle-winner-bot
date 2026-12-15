@@ -599,6 +599,30 @@
       "display_name": "suv",
       "score": 2,
       "message_id": 1581507202684948533
+    },
+    {
+      "date": "2026-12-13",
+      "puzzle": 2003,
+      "user_id": 320762218507534338,
+      "display_name": "lacasse",
+      "score": 3,
+      "message_id": 1581785412962222242
+    },
+    {
+      "date": "2026-12-13",
+      "puzzle": 2003,
+      "user_id": 380629167886172175,
+      "display_name": "suv",
+      "score": 3,
+      "message_id": 1581815033686659143
+    },
+    {
+      "date": "2026-12-13",
+      "puzzle": 2003,
+      "user_id": 79833124820746240,
+      "display_name": "brioche",
+      "score": 3,
+      "message_id": 1581890309099491501
     }
   ]
 }
