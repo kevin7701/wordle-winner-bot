@@ -1,4 +1,4 @@
-"""Tests for bot.py parsing and scoring. No Discord connection needed.
+"""Tests for game logic and persistence. No Discord connection needed.
 
 Run: python test_bot.py (needs discord.py and python-dotenv installed).
 """
@@ -8,9 +8,8 @@ from datetime import date, timedelta, timezone
 from io import StringIO
 from types import SimpleNamespace
 
-from bot import (
+from game_logic import (
     GAMES,
-    already_crowned,
     choose_puzzle,
     day_bounds,
     expected_connections_number,
@@ -26,6 +25,7 @@ from bot import (
     puzzle_matches_day,
     record_result,
 )
+from storage import already_crowned
 
 
 def test_parse_wordle():
@@ -215,8 +215,6 @@ def test_games_to_run():
 
 
 def test_game_registry():
-    from bot import GAMES
-
     keys = [game.key for game in GAMES]
     assert keys == ["wordle", "connections", "krillion"]
     assert games_to_run("all") == set(keys)

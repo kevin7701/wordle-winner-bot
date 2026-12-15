@@ -173,12 +173,13 @@ With no `--date`, it crowns yesterday (Pacific time).
   and Connections also include a 24-hour lookback to catch posts made before
   Pacific midnight; their puzzle numbers determine whether a post belongs to
   the target day. Krillion remains limited to the Pacific day. One history
-  pass serves every game.
+  pass serves every game. `game_logic.py` contains game rules and score
+  parsing; `storage.py` handles wins logs and leaderboard updates.
 - Every recognized result is printed with the game, player name and ID,
   puzzle number, parsed score, and whether it was kept, replaced a prior
   best, or was ignored because it was not the player's best for that puzzle.
   Unrecognized messages and bot messages are not logged.
-- Games are defined in one place (`GAMES` in `bot.py`): each entry holds
+- Games are defined in one place (`GAMES` in `game_logic.py`): each entry holds
   its parser, puzzle numbering, score direction, role, wins log, and
   announcement section.
   To add a game, add one entry; the client handles the shared scan,
