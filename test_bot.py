@@ -4,7 +4,7 @@ Run: python test_bot.py (needs discord.py and python-dotenv installed).
 """
 
 from contextlib import redirect_stdout
-from datetime import date, timedelta
+from datetime import date, timedelta, timezone
 from io import StringIO
 from types import SimpleNamespace
 
@@ -15,6 +15,8 @@ from bot import (
     day_bounds,
     expected_connections_number,
     expected_puzzle_number,
+    game_message_in_window,
+    game_search_start,
     games_to_run,
     is_better_score,
     parse_connections,
@@ -250,6 +252,35 @@ def test_day_bounds():
     assert start.hour == 0 and start.minute == 0
 
 
+def test_game_message_windows():
+    wordle, connections, krillion = GAMES
+    start, end = day_bounds(date(2026, 11, 9))
+    previous_day_message = start - timedelta(hours=12)
+
+    assert game_search_start(wordle, start) == start - timedelta(hours=24)
+    assert game_search_start(connections, start) == start - timedelta(hours=24)
+    assert game_search_start(krillion, start) == start
+    dst_start, _ = day_bounds(date(2026, 3, 9))
+    assert (
+        dst_start.astimezone(timezone.utc)
+        - game_search_start(wordle, dst_start).astimezone(timezone.utc)
+    ) == timedelta(hours=24)
+    assert game_message_in_window(
+        wordle, previous_day_message, start, end
+    )
+    assert game_message_in_window(
+        connections, previous_day_message, start, end
+    )
+    assert not game_message_in_window(
+        krillion, previous_day_message, start, end
+    )
+    assert game_message_in_window(wordle, start, start, end)
+    assert not game_message_in_window(wordle, end, start, end)
+    assert not game_message_in_window(
+        wordle, start - timedelta(hours=24, seconds=1), start, end
+    )
+
+
 if __name__ == "__main__":
     tests = [
         test_parse_wordle,
@@ -269,6 +300,7 @@ if __name__ == "__main__":
         test_game_registry,
         test_already_crowned,
         test_day_bounds,
+        test_game_message_windows,
     ]
     for test in tests:
         test()

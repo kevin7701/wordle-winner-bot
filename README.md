@@ -169,8 +169,11 @@ With no `--date`, it crowns yesterday (Pacific time).
 ## How it works
 
 - `bot.py` is a one-shot script, not a long-running process. It logs in,
-  scans the channel history between Pacific midnight and the next midnight,
-  and logs out. One history pass serves every game.
+  scans the channel history for the target Pacific day, and logs out. Wordle
+  and Connections also include a 24-hour lookback to catch posts made before
+  Pacific midnight; their puzzle numbers determine whether a post belongs to
+  the target day. Krillion remains limited to the Pacific day. One history
+  pass serves every game.
 - Every recognized result is printed with the game, player name and ID,
   puzzle number, parsed score, and whether it was kept, replaced a prior
   best, or was ignored because it was not the player's best for that puzzle.

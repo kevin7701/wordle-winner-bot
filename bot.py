@@ -50,7 +50,7 @@ import re
 import sys
 import traceback
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 from zoneinfo import ZoneInfo
@@ -72,6 +72,7 @@ DEFAULT_KRILLION_ROLE_NAME = "Krillion King"
 # A normal run takes seconds. Fail loudly instead of hanging forever, so a
 # stuck scheduled run shows up as failed instead of burning Actions minutes.
 RUN_TIMEOUT_SECONDS = 300
+PUZZLE_LOOKBACK = timedelta(hours=24)
 
 # Matches a Wordle share line, e.g. "Wordle 1,234 3/6" or "Wordle 987 X/6*".
 # The puzzle number has a comma in the official share text, hence [\d,]+.
@@ -161,6 +162,20 @@ def day_bounds(day):
     """Start (inclusive) and end (exclusive) of a Pacific-time day, tz-aware."""
     start = datetime.combine(day, time.min, tzinfo=PACIFIC)
     return start, start + timedelta(days=1)
+
+
+def game_search_start(game, start):
+    """Start of the message window for a game."""
+    if game.key in ("wordle", "connections"):
+        return (
+            start.astimezone(timezone.utc) - PUZZLE_LOOKBACK
+        ).astimezone(PACIFIC)
+    return start
+
+
+def game_message_in_window(game, created_at, start, end):
+    """Whether a message falls in this game's search window."""
+    return game_search_start(game, start) <= created_at < end
 
 
 def choose_puzzle(puzzles, expected):
@@ -635,6 +650,7 @@ class WordleBot(discord.Client):
 
         selected = [game for game in GAMES if game.key in self.games]
         start, end = day_bounds(self.target_day)
+        history_start = min(game_search_start(game, start) for game in selected)
         expected_bits = ", ".join(
             (
                 f"{game.name} #{game.expected_number(self.target_day)}"
@@ -651,11 +667,15 @@ class WordleBot(discord.Client):
         # keeps their best. One history pass serves every game.
         results = {game.key: {} for game in selected}
         async for message in channel.history(
-            after=start, before=end, oldest_first=True
+            after=history_start, before=end, oldest_first=True
         ):
             if message.author.bot:
                 continue
             for game in selected:
+                if not game_message_in_window(
+                    game, message.created_at, start, end
+                ):
+                    continue
                 parsed = game.parse(message.content)
                 if parsed is not None:
                     puzzle, score = parsed
