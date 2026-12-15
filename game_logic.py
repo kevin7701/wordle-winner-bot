@@ -334,11 +334,33 @@ def record_result(results, game, message, puzzle, score):
         results[key] = (score, message)
 
     if previous is None:
-        status = "kept as current best"
+        status = "kept as player's best"
     elif keep_result:
-        status = f"replaced previous best score={previous[0]}"
+        status = f"replaced previous personal best score={previous[0]}"
     else:
-        status = f"ignored; current best score={previous[0]}"
+        status = f"ignored; personal best remains score={previous[0]}"
+
+    puzzle_results = {
+        user_id: (result_score, result_message)
+        for (result_puzzle, user_id), (result_score, result_message) in results.items()
+        if result_puzzle == puzzle
+    }
+    current_best, leaders = pick_winners(
+        puzzle_results, higher_is_better=game.high_score_wins
+    )
+    leader_names = ", ".join(
+        leader.author.display_name for _, leader in leaders
+    )
+    if score == current_best:
+        status += (
+            f"; current best for puzzle #{puzzle} is {current_best} "
+            f"(leader(s): {leader_names})"
+        )
+    else:
+        status += (
+            f"; not current best; current best for puzzle #{puzzle} is "
+            f"{current_best} (leader(s): {leader_names})"
+        )
     print(
         f"Found {game.name} result: {message.author.display_name} "
         f"(ID {message.author.id}), puzzle #{puzzle}, score={score}; {status}."

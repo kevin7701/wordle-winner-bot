@@ -198,11 +198,37 @@ def test_record_result_logs_kept_and_ignored_shares():
     assert results[(139, 42)] == (420, messages[2])
     assert output.getvalue().splitlines() == [
         "Found Krillion result: Player (ID 42), puzzle #139, score=360; "
-        "kept as current best.",
+        "kept as player's best; current best for puzzle #139 is 360 "
+        "(leader(s): Player).",
         "Found Krillion result: Player (ID 42), puzzle #139, score=300; "
-        "ignored; current best score=360.",
+        "ignored; personal best remains score=360; not current best; "
+        "current best for puzzle #139 is 360 (leader(s): Player).",
         "Found Krillion result: Player (ID 42), puzzle #139, score=420; "
-        "replaced previous best score=360.",
+        "replaced previous personal best score=360; current best for puzzle "
+        "#139 is 420 (leader(s): Player).",
+    ]
+
+
+def test_record_result_logs_current_puzzle_best():
+    results = {}
+    wordle = next(game for game in GAMES if game.key == "wordle")
+    messages = [
+        SimpleNamespace(author=SimpleNamespace(id=1, display_name="lacasse")),
+        SimpleNamespace(author=SimpleNamespace(id=2, display_name="brioche")),
+    ]
+    output = StringIO()
+
+    with redirect_stdout(output):
+        record_result(results, wordle, messages[0], 2001, 3)
+        record_result(results, wordle, messages[1], 2001, 6)
+
+    assert output.getvalue().splitlines() == [
+        "Found Wordle result: lacasse (ID 1), puzzle #2001, score=3; "
+        "kept as player's best; current best for puzzle #2001 is 3 "
+        "(leader(s): lacasse).",
+        "Found Wordle result: brioche (ID 2), puzzle #2001, score=6; "
+        "kept as player's best; not current best; current best for puzzle "
+        "#2001 is 3 (leader(s): lacasse).",
     ]
 
 
@@ -294,6 +320,7 @@ if __name__ == "__main__":
         test_puzzle_matches_day,
         test_pick_winners,
         test_record_result_logs_kept_and_ignored_shares,
+        test_record_result_logs_current_puzzle_best,
         test_games_to_run,
         test_game_registry,
         test_already_crowned,
