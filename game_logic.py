@@ -16,7 +16,8 @@ DEFAULT_WORDLE_ROLE_NAME = "Wordle Winner"
 DEFAULT_CONNECTIONS_ROLE_NAME = "Connections Connoisseur"
 DEFAULT_KRILLION_ROLE_NAME = "Krillion King"
 PUZZLE_LOOKBACK = timedelta(hours=24)
-KRILLION_REFERENCE_DAY = date(2026, 12, 14)
+# Puzzle #153 was released on 14 December Pacific, the 15 December Eastern day.
+KRILLION_REFERENCE_DAY = date(2026, 12, 15)
 KRILLION_REFERENCE_NUMBER = 153
 
 WORDLE_RE = re.compile(r"Wordle\s+([\d,]+)\s+([1-6X])/6\*?")
@@ -96,7 +97,7 @@ def expected_connections_number(day):
 
 
 def expected_krillion_number(day):
-    """Krillion #153 was 14 December 2026; the number increments daily."""
+    """Krillion #153 (released 14 December Pacific) is for 15 December Eastern."""
     return KRILLION_REFERENCE_NUMBER + (day - KRILLION_REFERENCE_DAY).days
 
 

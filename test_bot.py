@@ -4,13 +4,14 @@ Run: python test_bot.py (needs discord.py and python-dotenv installed).
 """
 
 from contextlib import redirect_stdout
-from datetime import date, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from io import StringIO
 from types import SimpleNamespace
 
 from game_logic import (
     EASTERN,
     GAMES,
+    PACIFIC,
     choose_puzzle,
     day_bounds,
     expected_connections_number,
@@ -143,9 +144,9 @@ def test_expected_connections_number():
 
 
 def test_expected_krillion_number():
-    assert expected_krillion_number(date(2026, 12, 13)) == 152
-    assert expected_krillion_number(date(2026, 12, 14)) == 153
-    assert expected_krillion_number(date(2026, 12, 15)) == 154
+    assert expected_krillion_number(date(2026, 12, 14)) == 152
+    assert expected_krillion_number(date(2026, 12, 15)) == 153
+    assert expected_krillion_number(date(2026, 12, 16)) == 154
 
 
 def test_choose_puzzle():
@@ -324,12 +325,17 @@ def test_game_message_windows():
         wordle, start - timedelta(hours=24, seconds=1), start, end
     )
 
-    krillion_start, krillion_end = day_bounds(
-        date(2026, 11, 9), krillion.timezone
+    krillion_day = date(2026, 12, 15)
+    krillion_start, krillion_end = day_bounds(krillion_day, krillion.timezone)
+    late_pacific_result = datetime(
+        2026, 12, 14, 21, 17, tzinfo=PACIFIC
     )
     assert krillion.timezone is EASTERN
-    assert krillion_start.astimezone(timezone.utc).hour == 5
-    assert krillion_end.astimezone(timezone.utc).hour == 5
+    assert game_message_in_window(
+        krillion, late_pacific_result, krillion_start, krillion_end
+    )
+    assert puzzle_matches_day(krillion, 153, krillion_day)
+    assert not puzzle_matches_day(krillion, 154, krillion_day)
 
 
 if __name__ == "__main__":
