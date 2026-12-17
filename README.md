@@ -51,10 +51,10 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
 | lacasse | 5 | 0 |
-| gh0st | 3 | 1 |
+| gh0st | 3 | 0 |
 | brioche | 2 | 0 |
+| Kev | 2 | 1 |
 | bluenuke0 | 1 | 0 |
-| Kev | 1 | 0 |
 <!-- KRILLION_LEADERBOARD:END -->
 
 ## Setup
