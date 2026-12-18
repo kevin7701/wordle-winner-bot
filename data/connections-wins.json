@@ -287,6 +287,22 @@
       "display_name": "brioche",
       "guesses": 4,
       "message_id": 1582968980736442440
+    },
+    {
+      "date": "2026-12-17",
+      "puzzle": 1285,
+      "user_id": 320762218507534338,
+      "display_name": "lacasse",
+      "guesses": 4,
+      "message_id": 1583252670720905378
+    },
+    {
+      "date": "2026-12-17",
+      "puzzle": 1285,
+      "user_id": 79833124820746240,
+      "display_name": "brioche",
+      "guesses": 4,
+      "message_id": 1583296250197839984
     }
   ]
 }
