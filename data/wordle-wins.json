@@ -695,6 +695,30 @@
       "display_name": "suv",
       "score": 2,
       "message_id": 1583292781747507252
+    },
+    {
+      "date": "2026-12-18",
+      "puzzle": 2008,
+      "user_id": 261582873180504064,
+      "display_name": "Kev",
+      "score": 3,
+      "message_id": 1583590133461164094
+    },
+    {
+      "date": "2026-12-18",
+      "puzzle": 2008,
+      "user_id": 361736588474056704,
+      "display_name": "gh0st",
+      "score": 3,
+      "message_id": 1583597459098177718
+    },
+    {
+      "date": "2026-12-18",
+      "puzzle": 2008,
+      "user_id": 79833124820746240,
+      "display_name": "brioche",
+      "score": 3,
+      "message_id": 1583599312774893741
     }
   ]
 }
