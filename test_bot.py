@@ -15,7 +15,6 @@ from game_logic import (
     PACIFIC,
     choose_puzzle,
     day_bounds,
-    expected_puzzle_number,
     game_message_in_window,
     game_search_start,
     games_to_run,
@@ -42,8 +41,9 @@ def test_parse_wordle():
 
 
 def test_expected_wordle_number():
-    assert expected_puzzle_number(date(2021, 6, 19), date(2021, 6, 19), 0) == 0
-    assert expected_puzzle_number(date(2021, 6, 20), date(2021, 6, 19), 0) == 1
+    wordle = next(game for game in GAMES if game.key == "wordle")
+    assert wordle.expected_number_for(date(2021, 6, 19)) == 0
+    assert wordle.expected_number_for(date(2021, 6, 20)) == 1
 
 
 def test_parse_connections_perfect():
@@ -133,19 +133,18 @@ def test_parse_krillion():
 
 
 def test_expected_puzzle_numbers():
+    _, connections, krillion = GAMES
     # Verified against dated answer guides: #367 was 12 June 2024,
     # #1245 was 7 Nov 2026, #1248 was 10 Nov 2026.
-    connections_reference = (date(2023, 6, 12), 1)
-    assert expected_puzzle_number(date(2023, 6, 12), *connections_reference) == 1
-    assert expected_puzzle_number(date(2023, 6, 13), *connections_reference) == 2
-    assert expected_puzzle_number(date(2024, 6, 12), *connections_reference) == 367
-    assert expected_puzzle_number(date(2026, 11, 7), *connections_reference) == 1245
-    assert expected_puzzle_number(date(2026, 11, 10), *connections_reference) == 1248
+    assert connections.expected_number_for(date(2023, 6, 12)) == 1
+    assert connections.expected_number_for(date(2023, 6, 13)) == 2
+    assert connections.expected_number_for(date(2024, 6, 12)) == 367
+    assert connections.expected_number_for(date(2026, 11, 7)) == 1245
+    assert connections.expected_number_for(date(2026, 11, 10)) == 1248
 
-    krillion_reference = (date(2026, 12, 15), 153)
-    assert expected_puzzle_number(date(2026, 12, 14), *krillion_reference) == 152
-    assert expected_puzzle_number(date(2026, 12, 15), *krillion_reference) == 153
-    assert expected_puzzle_number(date(2026, 12, 16), *krillion_reference) == 154
+    assert krillion.expected_number_for(date(2026, 12, 14)) == 152
+    assert krillion.expected_number_for(date(2026, 12, 15)) == 153
+    assert krillion.expected_number_for(date(2026, 12, 16)) == 154
 
 
 def test_choose_puzzle():
@@ -158,7 +157,6 @@ def test_puzzle_matches_day():
     wordle, connections, krillion = GAMES
     day = date(2026, 11, 10)
 
-    assert wordle.expected_number_for(day) == wordle.expected_number(day)
     assert puzzle_matches_day(wordle, wordle.expected_number_for(day), day)
     assert not puzzle_matches_day(
         wordle, wordle.expected_number_for(day + timedelta(days=1)), day
@@ -173,7 +171,7 @@ def test_puzzle_matches_day():
     assert not puzzle_matches_day(
         krillion, krillion.expected_number_for(day) + 1, day
     )
-    without_calendar = replace(wordle, expected_number=None)
+    without_calendar = replace(wordle, puzzle_reference=None)
     assert without_calendar.expected_number_for(day) is None
     assert puzzle_matches_day(without_calendar, 12345, day)
 
@@ -318,7 +316,6 @@ def test_game_registry():
     assert krillion.high_score_wins is True
     for game in GAMES:
         assert callable(game.parse)
-        assert game.expected_number is None or callable(game.expected_number)
         assert callable(game.section)
         assert game.default_role_name
         assert game.score_field
@@ -357,7 +354,7 @@ def test_game_message_windows():
     assert game_search_start(wordle, start) == start - timedelta(hours=24)
     assert game_search_start(connections, start) == start - timedelta(hours=24)
     assert game_search_start(krillion, start) == start - timedelta(hours=24)
-    without_calendar = replace(wordle, expected_number=None)
+    without_calendar = replace(wordle, puzzle_reference=None)
     assert game_search_start(without_calendar, start) == start
     dst_start, _ = day_bounds(date(2026, 3, 9))
     assert (

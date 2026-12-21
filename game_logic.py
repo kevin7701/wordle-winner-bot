@@ -3,7 +3,6 @@
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
-from functools import partial
 from pathlib import Path
 from typing import Callable
 from zoneinfo import ZoneInfo
@@ -12,14 +11,6 @@ PACIFIC = ZoneInfo("America/Los_Angeles")
 EASTERN = ZoneInfo("America/New_York")
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-
-DEFAULT_WORDLE_ROLE_NAME = "Wordle Winner"
-DEFAULT_CONNECTIONS_ROLE_NAME = "Connections Connoisseur"
-DEFAULT_KRILLION_ROLE_NAME = "Krillion King"
-PUZZLE_LOOKBACK = timedelta(hours=24)
-# Puzzle #153 was released on 14 December Pacific, the 15 December Eastern day.
-KRILLION_REFERENCE_DAY = date(2026, 12, 15)
-KRILLION_REFERENCE_NUMBER = 153
 
 WORDLE_RE = re.compile(r"Wordle\s+([\d,]+)\s+([1-6X])/6\*?")
 CONNECTIONS_HEADER_RE = re.compile(
@@ -30,14 +21,6 @@ KRILLION_RE = re.compile(
     r"^Krillion[ \t]+#([\d,]+)(?:[ \t]+🦐)?[ \t]*\r?\n[ \t]*([\d,]+)[ \t]*$",
     re.MULTILINE,
 )
-
-LEADERBOARD_START = "<!-- LEADERBOARD:START -->"
-LEADERBOARD_END = "<!-- LEADERBOARD:END -->"
-CONNECTIONS_LEADERBOARD_START = "<!-- CONNECTIONS_LEADERBOARD:START -->"
-CONNECTIONS_LEADERBOARD_END = "<!-- CONNECTIONS_LEADERBOARD:END -->"
-KRILLION_LEADERBOARD_START = "<!-- KRILLION_LEADERBOARD:START -->"
-KRILLION_LEADERBOARD_END = "<!-- KRILLION_LEADERBOARD:END -->"
-
 
 def parse_wordle(text):
     """Return (puzzle_number, score) for a Wordle share, or None.
@@ -102,7 +85,7 @@ def game_search_start(game, start):
     """Start of the message window for a game."""
     if game.expected_number_for(start.date()) is not None:
         return (
-            start.astimezone(timezone.utc) - PUZZLE_LOOKBACK
+            start.astimezone(timezone.utc) - game.puzzle_lookback
         ).astimezone(game.timezone)
     return start
 
@@ -252,7 +235,8 @@ class Game:
     key: str
     name: str
     parse: Callable[[str], tuple[int, int] | None]
-    expected_number: Callable[[date], int] | None
+    puzzle_reference: tuple[date, int] | None
+    puzzle_lookback: timedelta
     role_id_env: str
     role_name_env: str
     default_role_name: str
@@ -265,9 +249,10 @@ class Game:
 
     def expected_number_for(self, day: date) -> int | None:
         """Return this game's expected puzzle number, or None without a calendar."""
-        if self.expected_number is None:
+        if self.puzzle_reference is None:
             return None
-        return self.expected_number(day)
+        reference_day, reference_number = self.puzzle_reference
+        return expected_puzzle_number(day, reference_day, reference_number)
 
 
 GAMES = [
@@ -275,16 +260,16 @@ GAMES = [
         key="wordle",
         name="Wordle",
         parse=parse_wordle,
-        expected_number=partial(
-            expected_puzzle_number,
-            reference_day=date(2021, 6, 19),
-            reference_number=0,
-        ),
+        puzzle_reference=(date(2021, 6, 19), 0),
+        puzzle_lookback=timedelta(hours=24),
         role_id_env="WORDLE_ROLE_ID",
         role_name_env="WORDLE_ROLE_NAME",
-        default_role_name=DEFAULT_WORDLE_ROLE_NAME,
+        default_role_name="Wordle Winner",
         wins_path=DATA_DIR / "wordle-wins.json",
-        leaderboard_markers=(LEADERBOARD_START, LEADERBOARD_END),
+        leaderboard_markers=(
+            "<!-- LEADERBOARD:START -->",
+            "<!-- LEADERBOARD:END -->",
+        ),
         score_field="score",
         section=wordle_section,
     ),
@@ -292,18 +277,15 @@ GAMES = [
         key="connections",
         name="Connections",
         parse=parse_connections,
-        expected_number=partial(
-            expected_puzzle_number,
-            reference_day=date(2023, 6, 12),
-            reference_number=1,
-        ),
+        puzzle_reference=(date(2023, 6, 12), 1),
+        puzzle_lookback=timedelta(hours=24),
         role_id_env="CONNECTIONS_ROLE_ID",
         role_name_env="CONNECTIONS_ROLE_NAME",
-        default_role_name=DEFAULT_CONNECTIONS_ROLE_NAME,
+        default_role_name="Connections Connoisseur",
         wins_path=DATA_DIR / "connections-wins.json",
         leaderboard_markers=(
-            CONNECTIONS_LEADERBOARD_START,
-            CONNECTIONS_LEADERBOARD_END,
+            "<!-- CONNECTIONS_LEADERBOARD:START -->",
+            "<!-- CONNECTIONS_LEADERBOARD:END -->",
         ),
         score_field="guesses",
         section=connections_section,
@@ -312,18 +294,16 @@ GAMES = [
         key="krillion",
         name="Krillion",
         parse=parse_krillion,
-        expected_number=partial(
-            expected_puzzle_number,
-            reference_day=KRILLION_REFERENCE_DAY,
-            reference_number=KRILLION_REFERENCE_NUMBER,
-        ),
+        # #153 was released on 14 December Pacific, the 15 December Eastern day.
+        puzzle_reference=(date(2026, 12, 15), 153),
+        puzzle_lookback=timedelta(hours=24),
         role_id_env="KRILLION_ROLE_ID",
         role_name_env="KRILLION_ROLE_NAME",
-        default_role_name=DEFAULT_KRILLION_ROLE_NAME,
+        default_role_name="Krillion King",
         wins_path=DATA_DIR / "krillion-wins.json",
         leaderboard_markers=(
-            KRILLION_LEADERBOARD_START,
-            KRILLION_LEADERBOARD_END,
+            "<!-- KRILLION_LEADERBOARD:START -->",
+            "<!-- KRILLION_LEADERBOARD:END -->",
         ),
         score_field="score",
         section=krillion_section,
@@ -331,9 +311,6 @@ GAMES = [
         timezone=EASTERN,
     ),
 ]
-
-GAME_KEYS = [game.key for game in GAMES]
-
 
 def record_result(results, game, message, puzzle, score):
     """Keep the player's best score for a puzzle and log every parsed share."""
@@ -381,6 +358,7 @@ def record_result(results, game, message, puzzle, score):
 
 def games_to_run(games):
     """Set of game keys to run for a --games value."""
-    if games in GAME_KEYS:
+    game_keys = {game.key for game in GAMES}
+    if games in game_keys:
         return {games}
-    return set(GAME_KEYS)
+    return game_keys

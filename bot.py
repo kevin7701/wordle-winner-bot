@@ -15,7 +15,6 @@ import discord
 from dotenv import load_dotenv
 
 from game_logic import (
-    GAME_KEYS,
     GAMES,
     PACIFIC,
     choose_puzzle,
@@ -288,7 +287,7 @@ def main():
     )
     parser.add_argument(
         "--games",
-        choices=[*GAME_KEYS, "all"],
+        choices=[game.key for game in GAMES] + ["all"],
         default="all",
         help="Which games to crown (default: all)",
     )
