@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
+from functools import partial
 from pathlib import Path
 from typing import Callable
 from zoneinfo import ZoneInfo
@@ -86,19 +87,9 @@ def parse_krillion(text):
     return puzzle, score
 
 
-def expected_puzzle_number(day):
-    """Wordle #0 was 19 June 2021; the number increments daily."""
-    return (day - date(2021, 6, 19)).days
-
-
-def expected_connections_number(day):
-    """Connections #1 was 12 June 2023; the number increments daily."""
-    return (day - date(2023, 6, 12)).days + 1
-
-
-def expected_krillion_number(day):
-    """Krillion #153 (released 14 December Pacific) is for 15 December Eastern."""
-    return KRILLION_REFERENCE_NUMBER + (day - KRILLION_REFERENCE_DAY).days
+def expected_puzzle_number(day, reference_day, reference_number):
+    """Puzzle number for a day, given a known reference puzzle and date."""
+    return reference_number + (day - reference_day).days
 
 
 def day_bounds(day, tz=PACIFIC):
@@ -109,7 +100,7 @@ def day_bounds(day, tz=PACIFIC):
 
 def game_search_start(game, start):
     """Start of the message window for a game."""
-    if game.expected_number is not None:
+    if game.expected_number_for(start.date()) is not None:
         return (
             start.astimezone(timezone.utc) - PUZZLE_LOOKBACK
         ).astimezone(game.timezone)
@@ -134,9 +125,8 @@ def choose_puzzle(puzzles, expected):
 
 def puzzle_matches_day(game, puzzle, day):
     """Whether a puzzle number matches the target day when its calendar is known."""
-    if game.expected_number is None:
-        return True
-    return puzzle == game.expected_number(day)
+    expected = game.expected_number_for(day)
+    return expected is None or puzzle == expected
 
 
 def is_better_score(candidate, incumbent, higher_is_better=False):
@@ -210,56 +200,48 @@ def format_standings(data, limit=5):
     return "\n".join(lines)
 
 
-def wordle_section(target_day, info):
-    winners, best, data = info["winners"], info["best"], info["data"]
+def _format_game_section(
+    target_day, info, icon, title, score_description, special_note=None
+):
+    winners, data = info["winners"], info["data"]
     mentions = ", ".join(message.author.mention for _, message in winners)
     if len(winners) == 1:
-        headline = f"{mentions} takes the crown with {best}/6!"
+        headline = f"{mentions} takes the crown with {score_description}!"
     else:
         headline = (
-            f"{mentions} share the crown with {best}/6! "
+            f"{mentions} share the crown with {score_description}! "
             "(Tied scores share the role.)"
         )
+    if special_note:
+        headline += f" ({special_note})"
     return (
-        f"🏆 **Wordle Winner, {target_day:%B %d, %Y}**\n"
+        f"{icon} **{title}, {target_day:%B %d, %Y}**\n"
         f"{headline}\n\n"
         f"**All-time standings**\n{format_standings(data)}"
+    )
+
+
+def wordle_section(target_day, info):
+    return _format_game_section(
+        target_day, info, "🏆", "Wordle Winner", f"{info['best']}/6"
     )
 
 
 def connections_section(target_day, info):
-    winners, best, data = info["winners"], info["best"], info["data"]
-    mentions = ", ".join(message.author.mention for _, message in winners)
-    if len(winners) == 1:
-        headline = f"{mentions} takes the crown with {best} guesses!"
-    else:
-        headline = (
-            f"{mentions} share the crown with {best} guesses! "
-            "(Tied scores share the role.)"
-        )
-    if best == 8:
-        headline += " (Nobody solved it today.)"
-    return (
-        f"🧩 **Connections, {target_day:%B %d, %Y}**\n"
-        f"{headline}\n\n"
-        f"**All-time standings**\n{format_standings(data)}"
+    best = info["best"]
+    return _format_game_section(
+        target_day,
+        info,
+        "🧩",
+        "Connections",
+        f"{best} guesses",
+        "Nobody solved it today." if best == 8 else None,
     )
 
 
 def krillion_section(target_day, info):
-    winners, best, data = info["winners"], info["best"], info["data"]
-    mentions = ", ".join(message.author.mention for _, message in winners)
-    if len(winners) == 1:
-        headline = f"{mentions} takes the crown with {best} points!"
-    else:
-        headline = (
-            f"{mentions} share the crown with {best} points! "
-            "(Tied scores share the role.)"
-        )
-    return (
-        f"🦐 **Krillion, {target_day:%B %d, %Y}**\n"
-        f"{headline}\n\n"
-        f"**All-time standings**\n{format_standings(data)}"
+    return _format_game_section(
+        target_day, info, "🦐", "Krillion", f"{info['best']} points"
     )
 
 
@@ -281,13 +263,23 @@ class Game:
     high_score_wins: bool = False
     timezone: ZoneInfo = PACIFIC
 
+    def expected_number_for(self, day: date) -> int | None:
+        """Return this game's expected puzzle number, or None without a calendar."""
+        if self.expected_number is None:
+            return None
+        return self.expected_number(day)
+
 
 GAMES = [
     Game(
         key="wordle",
         name="Wordle",
         parse=parse_wordle,
-        expected_number=expected_puzzle_number,
+        expected_number=partial(
+            expected_puzzle_number,
+            reference_day=date(2021, 6, 19),
+            reference_number=0,
+        ),
         role_id_env="WORDLE_ROLE_ID",
         role_name_env="WORDLE_ROLE_NAME",
         default_role_name=DEFAULT_WORDLE_ROLE_NAME,
@@ -300,7 +292,11 @@ GAMES = [
         key="connections",
         name="Connections",
         parse=parse_connections,
-        expected_number=expected_connections_number,
+        expected_number=partial(
+            expected_puzzle_number,
+            reference_day=date(2023, 6, 12),
+            reference_number=1,
+        ),
         role_id_env="CONNECTIONS_ROLE_ID",
         role_name_env="CONNECTIONS_ROLE_NAME",
         default_role_name=DEFAULT_CONNECTIONS_ROLE_NAME,
@@ -316,7 +312,11 @@ GAMES = [
         key="krillion",
         name="Krillion",
         parse=parse_krillion,
-        expected_number=expected_krillion_number,
+        expected_number=partial(
+            expected_puzzle_number,
+            reference_day=KRILLION_REFERENCE_DAY,
+            reference_number=KRILLION_REFERENCE_NUMBER,
+        ),
         role_id_env="KRILLION_ROLE_ID",
         role_name_env="KRILLION_ROLE_NAME",
         default_role_name=DEFAULT_KRILLION_ROLE_NAME,

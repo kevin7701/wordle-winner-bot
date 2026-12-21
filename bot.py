@@ -128,11 +128,7 @@ class WordleBot(discord.Client):
             )
             return None, False
 
-        expected = (
-            game.expected_number(self.target_day)
-            if game.expected_number is not None
-            else None
-        )
+        expected = game.expected_number_for(self.target_day)
         puzzles = {puzzle for puzzle, _ in results}
         puzzle = choose_puzzle(puzzles, expected)
         day_results = {
@@ -217,14 +213,14 @@ class WordleBot(discord.Client):
             game_windows[game.key][1]
             for game in selected
         )
-        expected_bits = ", ".join(
-            (
-                f"{game.name} #{game.expected_number(self.target_day)}"
-                if game.expected_number is not None
-                else f"{game.name} latest puzzle"
-            )
-            for game in selected
-        )
+        expected_descriptions = []
+        for game in selected:
+            expected = game.expected_number_for(self.target_day)
+            if expected is None:
+                expected_descriptions.append(f"{game.name} latest puzzle")
+            else:
+                expected_descriptions.append(f"{game.name} #{expected}")
+        expected_bits = ", ".join(expected_descriptions)
         print(
             f"Scanning #{channel.name} for {self.target_day} ({expected_bits})..."
         )
@@ -247,7 +243,7 @@ class WordleBot(discord.Client):
                 if parsed is not None:
                     puzzle, score = parsed
                     if not puzzle_matches_day(game, puzzle, self.target_day):
-                        expected = game.expected_number(self.target_day)
+                        expected = game.expected_number_for(self.target_day)
                         print(
                             f"Ignored {game.name} result from "
                             f"{message.author.display_name}: puzzle #{puzzle}; "
