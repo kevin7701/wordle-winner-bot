@@ -24,8 +24,8 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| suv | 21 | 2 |
-| brioche | 19 | 0 |
+| suv | 21 | 0 |
+| brioche | 20 | 1 |
 | lacasse | 17 | 0 |
 | bluenuke0 | 13 | 0 |
 | Kev | 12 | 0 |
@@ -50,10 +50,10 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- KRILLION_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 5 | 0 |
+| lacasse | 6 | 1 |
 | gh0st | 4 | 0 |
 | brioche | 3 | 0 |
-| Kev | 3 | 1 |
+| Kev | 3 | 0 |
 | bluenuke0 | 1 | 0 |
 <!-- KRILLION_LEADERBOARD:END -->
 
