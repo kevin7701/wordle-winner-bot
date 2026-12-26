@@ -24,10 +24,10 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| brioche | 23 | 4 |
+| brioche | 24 | 5 |
 | suv | 22 | 0 |
 | lacasse | 18 | 0 |
-| bluenuke0 | 13 | 0 |
+| bluenuke0 | 14 | 1 |
 | Kev | 12 | 0 |
 | gh0st | 8 | 0 |
 | duskyh | 4 | 0 |
@@ -38,9 +38,9 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- CONNECTIONS_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 28 | 3 |
+| lacasse | 29 | 4 |
 | brioche | 7 | 0 |
-| bluenuke0 | 3 | 1 |
+| bluenuke0 | 3 | 0 |
 | gh0st | 2 | 0 |
 | Kev | 2 | 0 |
 <!-- CONNECTIONS_LEADERBOARD:END -->
