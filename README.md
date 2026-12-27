@@ -24,11 +24,11 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| brioche | 24 | 5 |
-| suv | 22 | 0 |
-| lacasse | 18 | 0 |
-| bluenuke0 | 14 | 1 |
-| Kev | 12 | 0 |
+| brioche | 25 | 6 |
+| suv | 23 | 1 |
+| lacasse | 19 | 1 |
+| bluenuke0 | 15 | 2 |
+| Kev | 13 | 1 |
 | gh0st | 8 | 0 |
 | duskyh | 4 | 0 |
 <!-- LEADERBOARD:END -->
@@ -38,7 +38,7 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- CONNECTIONS_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 29 | 4 |
+| lacasse | 30 | 5 |
 | brioche | 7 | 0 |
 | bluenuke0 | 3 | 0 |
 | gh0st | 2 | 0 |
@@ -50,11 +50,11 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 <!-- KRILLION_LEADERBOARD:START -->
 | Player | Wins | Current streak |
 | --- | ---: | ---: |
-| lacasse | 6 | 1 |
+| lacasse | 6 | 0 |
 | gh0st | 4 | 0 |
 | brioche | 3 | 0 |
 | Kev | 3 | 0 |
-| bluenuke0 | 1 | 0 |
+| bluenuke0 | 2 | 1 |
 <!-- KRILLION_LEADERBOARD:END -->
 
 ## Setup
