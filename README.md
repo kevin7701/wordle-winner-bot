@@ -26,7 +26,7 @@ it does its job, and exits. Stats live in `data/wordle-wins.json`,
 | --- | ---: | ---: |
 | brioche | 25 | 0 |
 | suv | 23 | 0 |
-| lacasse | 20 | 2 |
+| lacasse | 21 | 3 |
 | bluenuke0 | 15 | 0 |
 | Kev | 13 | 0 |
 | gh0st | 8 | 0 |
