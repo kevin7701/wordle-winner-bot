@@ -903,6 +903,30 @@
       "display_name": "gh0st",
       "score": 2,
       "message_id": 1588089790543433729
+    },
+    {
+      "date": "2026-12-31",
+      "puzzle": 2021,
+      "user_id": 320762218507534338,
+      "display_name": "lacasse",
+      "score": 3,
+      "message_id": 1588238492549521512
+    },
+    {
+      "date": "2026-12-31",
+      "puzzle": 2021,
+      "user_id": 79833124820746240,
+      "display_name": "brioche",
+      "score": 3,
+      "message_id": 1588260856267808841
+    },
+    {
+      "date": "2026-12-31",
+      "puzzle": 2021,
+      "user_id": 380629167886172175,
+      "display_name": "suv",
+      "score": 3,
+      "message_id": 1588288923522834644
     }
   ]
 }
